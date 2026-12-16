@@ -19,9 +19,7 @@ The repository covers the complete analysis pipeline:
   and obesity (propensity-score matching + multivariable regression), incident type
   2 diabetes (Cox models, Kaplan–Meier), and OGTT-defined glycaemic status in an
   obesity cohort.
-- **Genetic analyses** — genome-wide association (REGENIE / PLINK 2.0), polygenic
-  risk scores, two-sample Mendelian randomisation, mediation and phenome-wide
-  association.
+- **Genetic analyses** — genome-wide association using REGENIE two-step regression with HapMap 3 (HM3) Step 1 and full Step 2; 550k sensitivity; polygenic risk scores, two-sample Mendelian randomisation, mediation, LD score regression, colocalization and phenome-wide association.
 
 ## Contents
 
@@ -32,8 +30,9 @@ PancreasAge_public/
 │   ├── 00_data_prep/          # ICD-10 health screening, DICOM→NIfTI, preprocessing
 │   ├── 01_model/              # Swin3D model + 5-fold training / inference
 │   ├── 02_downstream/         # phenotype / PSM / dose-response / t-test / Cox / cohort tables
-│   ├── 03_genetics/           # GWAS, PRS, MR, mediation, PheWAS
-│   └── 04_figures/            # manuscript figures
+│   ├── 03_genetics/           # baseline genetics pipeline
+│   ├── 05_hm3_primary/        # final HM3 primary reanalysis (2026)
+│   └── 04_figures/            # manuscript figures incl. make_hm3_*.py
 ├── configs/                   # model/training configuration
 ├── environment/               # conda / pip environment + external tools
 ├── docs/                      # PIPELINE.md, DATA_SCHEMA.md, METHODS_MAP.md
@@ -89,6 +88,10 @@ python code/01_model/1_1_infer_all_cv.py
   evidential heads.
 - **Cross-validation**: participant-level 5-fold (train 64% / val 16% / test 20%);
   each participant is tested in exactly one fold (out-of-fold evaluation).
+
+## HM3 primary analysis
+
+The primary GWAS and downstream genetic analyses were regenerated with HapMap 3 (HM3) Step 1 + full Step 2; see `docs/HM3_PIPELINE.md`. The final tracked review documents and source-result package are kept outside this repository. Model weights and raw/individual-level data are not included.
 
 ## Data availability
 

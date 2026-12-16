@@ -1,0 +1,43 @@
+#!/bin/bash
+set -euo pipefail
+
+PKG=/data1/LBX/pancreas_age/Results/swin3d_kl_reg_0801/APAG_results_package_1202
+PGEN=/data1/LBX/pancreas_dataset/out_pgen
+PLINK2=/nas_3/LBX/Pancreas_age/utils/plink2
+KEEP=$PKG/00_inputs/prs_analysis/keep_all.id
+OUT=$PKG/step1_pruned
+LOGDIR=$PKG/logs
+mkdir -p "$OUT" "$LOGDIR"
+
+run_one() {
+  c=$1
+  echo "[$(date)] chr${c} extract start"
+  "$PLINK2" \
+    --pfile "${PGEN}/ukb22828_c${c}_b0_v3" \
+    --keep "$KEEP" \
+    --extract "${OUT}/step1_snps_chr${c}.txt" \
+    --make-pgen \
+    --threads 4 \
+    --out "${OUT}/step1_chr${c}" \
+    > "${LOGDIR}/extract_chr${c}.log" 2>&1
+  echo "[$(date)] chr${c} extract done: $(wc -l < "${OUT}/step1_chr${c}.pvar") variants"
+}
+
+export -f run_one
+export PGEN PLINK2 KEEP OUT LOGDIR
+
+seq 1 22 | xargs -P 8 -I{} bash -c 'run_one "$@"' _ {}
+
+for c in $(seq 1 22); do
+  echo "${OUT}/step1_chr${c}"
+done > "${OUT}/step1.list"
+
+"$PLINK2" \
+  --pmerge-list "${OUT}/step1.list" \
+  --make-pgen \
+  --threads 16 \
+  --out "${OUT}/step1_all" \
+  > "${LOGDIR}/merge_step1.log" 2>&1
+
+echo "[$(date)] merge done"
+echo "MERGED_VARIANTS=$(wc -l < "${OUT}/step1_all.pvar")"
